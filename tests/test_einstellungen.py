@@ -8,7 +8,7 @@ from PySide6.QtCore import QSettings  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from mathkit import kits, launcher, settings, theme  # noqa: E402
-from mathkit.sidebar import split_group  # noqa: E402
+from mathkit.sidebar import matches, split_group, week_tag  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
 theme.register_fonts()
@@ -18,6 +18,28 @@ def test_gruppentitel_zerlegen():
     assert split_group("SW 1–3 · Gauss & LR") == ("Gauss & LR", "SW 1–3")
     assert split_group("Logik · SW 2–4") == ("Logik", "SW 2–4")
     assert split_group("Üben") == ("Üben", "")
+
+
+def test_wochen_und_suche():
+    assert week_tag("SW 1–3") == "01–03" and week_tag("SW 11, 12") == "11·12" and week_tag("") == ""
+    assert matches("zahl", "Zählen") and matches("gauss lr", "LR-Zerlegung", "Gauss & LR")
+    assert not matches("eigen", "Rang", "Inverse & Determinante")
+
+
+def test_suche_in_der_seitenleiste():
+    shell = launcher.Shell()
+    lial = next(k for k in kits.KITS if k.key == "lialkit")
+    shell._build(lial)
+    sb = shell.pages["lialkit"].sidebar
+    sb.search.setText("eigen")
+    assert sb.toc.isHidden() and [r.text_.text() for r in sb._hit_rows()] == ["Eigenwerte"]
+    sb._open_first()                                    # Enter öffnet den ersten Treffer
+    assert sb.current == "Eigenwerte" and sb.search.text() == "" and not sb.toc.isHidden()
+    assert shell.pages["lialkit"].window_.nav_buttons["Eigenwerte"].isChecked()
+    sb.search.setText("qqq")
+    assert sb._hit_rows() == []                         # Leerzustand mit Vorschlag statt Treffern
+    sb.search.clear()
+    shell.close()
 
 
 def test_einstellung_gilt_fuer_alle_kits():
@@ -48,7 +70,7 @@ def test_seitenleiste_und_dunkelmodus():
         ziel = nav[-1][1][-1][0]                            # letzter Eintrag, z. B. »Aufgaben«
         page.sidebar.entries[ziel].click()
         assert page.window_.nav_buttons[ziel].isChecked()
-        assert page.sidebar.current == ziel and page.sidebar.entries[ziel].isChecked()
+        assert page.sidebar.current == ziel and page.sidebar.entries[ziel].property("active")
         # Navigiert das Kit selbst, folgt die Leiste.
         start = nav[0][1][0][0]
         page.window_.navigate(start)
