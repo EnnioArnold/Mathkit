@@ -8,7 +8,9 @@ from __future__ import annotations
 import sys
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont, QKeySequence, QShortcut
+from pathlib import Path
+
+from PySide6.QtGui import QFont, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -146,6 +148,7 @@ class Shell(QMainWindow):
 def main():
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("Mathkit")
+    app.setWindowIcon(QIcon(str(Path(__file__).with_name("assets") / "icon.png")))
     theme.register_fonts()
     shell = Shell()
     if "--selftest" in sys.argv:            # für CI und das fertige Bundle: jedes Kit einmal laden

@@ -20,3 +20,6 @@ mathkit = "mathkit.launcher:main"
 
 [tool.setuptools]
 packages = ["mathkit"]
+
+[tool.setuptools.package-data]
+mathkit = ["assets/*"]
