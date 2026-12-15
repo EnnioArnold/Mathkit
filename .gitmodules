@@ -1,0 +1,9 @@
+[submodule "kits/dmatkit"]
+	path = kits/dmatkit
+	url = https://github.com/EnnioArnold/Dmatkit.git
+[submodule "kits/analysiskit"]
+	path = kits/anakit
+	url = https://github.com/EnnioArnold/Analysiskit.git
+[submodule "kits/lialkit"]
+	path = kits/lialkit
+	url = https://github.com/EnnioArnold/Lialkit.git
