@@ -17,12 +17,15 @@ wählst du das Fach, dann läuft das Kit eingebettet im selben Fenster.
 Unter [Releases](https://github.com/EnnioArnold/Mathkit/releases) liegt das
 fertige Programm. Python, alle drei Kits und alle Libraries sind schon drin.
 
-- **macOS (Apple Silicon):** `Mathkit-macOS.dmg` öffnen und Mathkit in den
-  Programme-Ordner ziehen. Die App ist nicht signiert: Beim ersten Start einen
-  Rechtsklick auf Mathkit machen und »Öffnen« wählen.
-- **Windows:** `Mathkit-Windows.zip` entpacken und `Mathkit\Mathkit.exe`
-  starten. SmartScreen fragt beim ersten Start nach: »Weitere Informationen«,
-  dann »Trotzdem ausführen«.
+- **macOS (Apple Silicon):** `Mathkit-macOS.dmg` öffnen und Mathkit auf den
+  Ordner »Programme« daneben ziehen. Die App ist nicht signiert: Beim ersten
+  Start einen Rechtsklick auf Mathkit machen und »Öffnen« wählen.
+- **Windows:** `Mathkit-Setup.exe` doppelklicken und durchklicken. Admin-Rechte
+  braucht es nicht. Danach steht Mathkit im Startmenü, auf Wunsch auch auf dem
+  Desktop, und lässt sich über »Apps« wieder deinstallieren. SmartScreen fragt
+  beim ersten Start nach: »Weitere Informationen«, dann »Trotzdem ausführen«.
+  Ohne Installation geht es auch: `Mathkit-Windows.zip` entpacken und
+  `Mathkit\Mathkit.exe` starten.
 
 Animationen (manimgx) sind im Download nicht enthalten. Dafür gibt es die
 Installation aus dem Quelltext.
