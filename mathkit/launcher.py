@@ -14,8 +14,9 @@ from PySide6.QtGui import QFont, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
-from . import kits, theme
+from . import kits, settings, theme
 from .home import Home
+from .sidebar import Sidebar
 from .kits import KITS, Kit
 from .theme import C, DISPLAY, MONO, TEXT, font
 
@@ -47,18 +48,36 @@ class Loading(QWidget):
 
 
 class KitPage(QWidget):
-    """Kopfleiste mit »← Fächer« über dem eingebetteten Kit-Fenster."""
+    """Kopfleiste mit »← Fächer«, links die Mathkit-Seitenleiste, rechts das Kit ohne eigene Leiste."""
 
     def __init__(self, kit: Kit, window: QMainWindow, back):
         super().__init__()
-        self.window_ = window
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(0)
+        self.kit, self.window_, self.back = kit, window, back
+        self.lay = QVBoxLayout(self)
+        self.lay.setContentsMargins(0, 0, 0, 0)
+        self.lay.setSpacing(0)
+        self.bar = None
+        self._build_bar()
 
+        # Brand, Hell/Dunkel und Einstellungen des Kits gehören hier nicht hin: Mathkit hat
+        # die Kopfleiste und die Startseite. Die Kit-Leiste bleibt bestehen (das Kit markiert
+        # dort die aktive Seite), wird aber nicht gezeigt.
+        # Die Mindestbreite des Kits rechnet seine eigene Leiste mit ein; die zeigen wir nicht.
+        window.setMinimumWidth(window.minimumWidth() - window.sidebar.width() - window.hairline.width())
+        window.sidebar.hide()
+        window.hairline.hide()
+        window.setWindowFlags(Qt.Widget)    # QMainWindow als gewöhnliches Kind-Widget
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        self.sidebar = Sidebar(window, getattr(window, "show_help", None))
+        body.addWidget(self.sidebar)
+        body.addWidget(window, 1)
+        self.lay.addLayout(body, 1)
+
+    def _build_bar(self):
         bar = QFrame()
         bar.setObjectName("topbar")
-        bar.setStyleSheet(theme.STYLE)      # nur die Leiste, damit nichts ins Kit durchschlägt
+        bar.setStyleSheet(theme.style())    # nur die Leiste, damit nichts ins Kit durchschlägt
         bar.setFixedHeight(48)
         row = QHBoxLayout(bar)
         row.setContentsMargins(16, 0, 16, 0)
@@ -67,16 +86,24 @@ class KitPage(QWidget):
         btn.setFont(font(TEXT, 13, QFont.DemiBold))
         btn.setFixedHeight(32)
         btn.setCursor(Qt.PointingHandCursor)
-        btn.setToolTip("Zurück zur Fächerwahl (Ctrl+0)")
-        btn.clicked.connect(back)
+        btn.setToolTip("Zurück zur Fächerwahl mit Hell/Dunkel und Einstellungen (Ctrl+0)")
+        btn.clicked.connect(self.back)
         row.addWidget(btn)
         row.addSpacing(12)
-        row.addWidget(label(kit.fach, font(DISPLAY, 16, QFont.Bold, -0.3), C["ink"]))
+        row.addWidget(label(self.kit.fach, font(DISPLAY, 16, QFont.Bold, -0.3), C["ink"]))
         row.addStretch()
-        lay.addWidget(bar)
+        if self.bar is not None:
+            self.lay.replaceWidget(self.bar, bar)
+            self.bar.deleteLater()
+        else:
+            self.lay.addWidget(bar)
+        self.bar = bar
 
-        window.setWindowFlags(Qt.Widget)    # QMainWindow als gewöhnliches Kind-Widget
-        lay.addWidget(window, 1)
+    def sync(self):
+        """Gespeicherte Einstellungen übernehmen (nur für das sichtbare Kit, s. kits.activate)."""
+        settings.apply_to_window(self.window_)
+        self.sidebar.restyle()
+        self._build_bar()
 
 
 class Shell(QMainWindow):
@@ -85,23 +112,62 @@ class Shell(QMainWindow):
         self.setWindowTitle("Mathkit")
         self.resize(1280, 860)
         self.setMinimumSize(900, 600)
-        orb_mod = kits.load_orb()
+        self.orb_mod = orb_mod = kits.load_orb()
         self.pages: dict[str, KitPage] = {}
+        theme.set_dark(settings.get("dunkel"))
 
         self.stack = QStackedWidget()
         self.stack.setObjectName("shell")
-        self.stack.setStyleSheet(theme.STYLE)
-        self.home = Home(orb_mod)
-        self.home.chosen.connect(self.open_kit)
+        self.stack.setStyleSheet(theme.style())
+        self.home = self._new_home()
         self.loading = Loading(orb_mod)
         self.stack.addWidget(self.home)
         self.stack.addWidget(self.loading)
         self.setCentralWidget(self.stack)
 
         for i, kit in enumerate(KITS, 1):
-            sc = QShortcut(QKeySequence(str(i)), self.home)
+            sc = QShortcut(QKeySequence(str(i)), self)   # an der Shell: die Startseite wird beim Umschalten neu gebaut
             sc.activated.connect(lambda k=kit: self.stack.currentWidget() is self.home and self.open_kit(k))
         QShortcut(QKeySequence("Ctrl+0"), self, activated=self.go_home)
+        QShortcut(QKeySequence("Ctrl+,"), self, activated=self.show_settings)
+        QShortcut(QKeySequence("Ctrl+K"), self, activated=self.focus_search)
+
+    def focus_search(self):
+        page = self.stack.currentWidget()
+        if isinstance(page, KitPage):           # auf der Startseite gibt es nichts zu suchen
+            page.sidebar.focus_search()
+
+    def _new_home(self) -> Home:
+        home = Home(self.orb_mod)
+        home.chosen.connect(self.open_kit)
+        home.theme_changed.connect(lambda i: self.set_dark(bool(i)))
+        home.settings_requested.connect(self.show_settings)
+        return home
+
+    def set_dark(self, dark: bool):
+        settings.put("dunkel", dark)
+        self.restyle()
+
+    def show_settings(self):
+        self.go_home()
+        if settings.EinstellungenDialog(self).exec():
+            self.restyle()
+
+    def restyle(self):
+        """Startseite in der gespeicherten Palette neu aufbauen; Kits folgen, sobald man sie öffnet."""
+        if bool(C["dark"]) == settings.get("dunkel"):
+            return
+        theme.set_dark(settings.get("dunkel"))
+        self.stack.setStyleSheet(theme.style())
+        old, self.home = self.home, self._new_home()
+        self.home._entered = True             # beim Umschalten nicht noch einmal einblenden
+        self.stack.insertWidget(0, self.home)
+        self.stack.setCurrentWidget(self.home)
+        self.stack.removeWidget(old)
+        old.deleteLater()
+        seg = self.home.seg_theme
+        seg.buttons[seg.value].setFocus()   # Fokus bleibt auf der gewählten Option
+        self.loading.text.setStyleSheet(f"color: {C['mute']}; background: transparent;")
 
     def go_home(self):
         self.stack.setCurrentWidget(self.home)
@@ -136,6 +202,7 @@ class Shell(QMainWindow):
 
     def _show(self, kit: Kit):
         kits.activate(kit)                  # Module des sichtbaren Kits in sys.modules
+        self.pages[kit.key].sync()
         self.stack.setCurrentWidget(self.pages[kit.key])
         self.setWindowTitle(f"Mathkit · {kit.fach}")
 

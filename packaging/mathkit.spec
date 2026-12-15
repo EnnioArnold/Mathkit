@@ -54,6 +54,7 @@ datas = [
 ]
 
 datas.append((str(ROOT / "mathkit" / "assets" / "icon.png"), "mathkit/assets"))
+datas += [(str(f), "mathkit/assets/fonts") for f in (ROOT / "mathkit" / "assets" / "fonts").iterdir()]
 ICON = ROOT / "mathkit" / "assets" / ("icon.icns" if sys.platform == "darwin" else "icon.ico")
 
 # manimgx rendert die Filme in einem Unterprozess (Mathkit -m manimgx, siehe __main__.py)

@@ -8,10 +8,11 @@ from PySide6.QtCore import (QEasingCurve, QParallelAnimationGroup, QPointF, QPro
                             QRectF, QSequentialAnimationGroup, Qt, Signal)
 from PySide6.QtGui import (QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen,
                            QRadialGradient)
-from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect,
-                               QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton,
+                               QSizePolicy, QVBoxLayout, QWidget)
 
 from .kits import KITS, Kit
+from . import settings, theme
 from .theme import C, DISPLAY, MONO, TEXT, font
 
 
@@ -250,27 +251,30 @@ class KitCard(QFrame):
             super().keyPressEvent(event)
 
 
-STYLE = f"""
+def style() -> str:
+    return f"""
 #home {{ background: {C['canvas']}; }}
 #card {{ background: {C['card']}; border: 1px solid {C['hairline']}; border-radius: 18px; }}
-#card[hot="true"] {{ border: 1px solid {C['ink']}; background: #fffdfa; }}
+#card[hot="true"] {{ border: 1px solid {C['ink']}; background: {C['card_hot']}; }}
 #keycap {{ color: {C['mute']}; border: 1px solid {C['hairline']}; border-bottom-width: 2px;
            border-radius: 6px; background: {C['canvas']}; }}
 #go {{ color: {C['ink']}; background: {C['bone']}; border-radius: 20px; }}
-#card[hot="true"] #go {{ color: #ffffff; background: {C['primary']}; }}
-"""
+#card[hot="true"] #go {{ color: {C['on_primary']}; background: {C['primary']}; }}
+""" + theme.style()
 
 
 class Home(QWidget):
-    """Startseite: Marke, Hero, Fachkarten."""
+    """Startseite: Marke mit Hell/Dunkel und Einstellungen, Hero, Fachkarten."""
 
     chosen = Signal(object)
+    theme_changed = Signal(int)
+    settings_requested = Signal()
 
     def __init__(self, orb_mod):
         super().__init__()
         self.setObjectName("home")
         self.setAttribute(Qt.WA_StyledBackground)
-        self.setStyleSheet(STYLE)
+        self.setStyleSheet(style())
         outer = QVBoxLayout(self)
         outer.setContentsMargins(40, 28, 40, 36)
         outer.setSpacing(0)
@@ -281,6 +285,20 @@ class Home(QWidget):
         brand.addWidget(self.orb)
         brand.addWidget(label("mathkit", font(DISPLAY, 19, QFont.Bold, -0.4), C["ink"]))
         brand.addStretch()
+        # Einstellungen gelten für alle Fächer und liegen deshalb hier, nicht in den Kits.
+        self.seg_theme = settings.Segmented(["Hell", "Dunkel"], int(C["dark"]))
+        self.seg_theme.setToolTip("Farbschema für Mathkit und alle Fächer")
+        self.seg_theme.changed.connect(self.theme_changed)
+        brand.addWidget(self.seg_theme)
+        brand.addSpacing(8)
+        gear = QPushButton("Einstellungen")
+        gear.setObjectName("ghost")
+        gear.setFont(font(TEXT, 13, QFont.DemiBold))
+        gear.setFixedHeight(32)
+        gear.setCursor(Qt.PointingHandCursor)
+        gear.setToolTip("Zahlenformat, Animation, Effekte, Wolfram|Alpha (Ctrl+,)")
+        gear.clicked.connect(self.settings_requested)
+        brand.addWidget(gear)
         outer.addLayout(brand)
         outer.addSpacing(22)
 
