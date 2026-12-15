@@ -51,7 +51,19 @@ jobs:
 
       - name: DMG packen
         if: runner.os == 'macOS'
-        run: hdiutil create -volname Mathkit -srcfolder dist/Mathkit.app -ov -format UDZO Mathkit-macOS.dmg
+        run: |
+          # Mathkit.app neben einem Link auf /Applications: im Finder einfach hinüberziehen
+          mkdir -p dmg && cp -R dist/Mathkit.app dmg/ && ln -s /Applications dmg/Programme
+          hdiutil create -volname Mathkit -srcfolder dmg -ov -format UDZO Mathkit-macOS.dmg
+
+      - name: Setup.exe bauen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc packaging\mathkit.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: ZIP packen
         if: runner.os == 'Windows'
@@ -69,5 +81,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Mathkit $GITHUB_REF_NAME" --notes "Download: macOS .dmg oder Windows .zip" || true
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Mathkit $GITHUB_REF_NAME" --notes "Download: macOS Mathkit-macOS.dmg, Windows Mathkit-Setup.exe" || true
           gh release upload "$GITHUB_REF_NAME" Mathkit-*.* --clobber
