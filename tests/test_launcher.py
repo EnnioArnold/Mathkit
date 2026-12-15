@@ -2,6 +2,7 @@
 
 import os
 import sys
+from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -23,7 +24,7 @@ def test_alle_kits_laden_und_wechseln():
         assert page.window_.__class__.__module__ == f"{kit.key}.app.{kit.key}_qt"
         seiten = sys.modules.get("seiten")
         if seiten is not None:                   # anakit hat kein seiten/
-            assert str(kit.app_dir) in str(list(seiten.__path__))
+            assert all(Path(p).parent == kit.app_dir for p in seiten.__path__)
     assert shell.stack.count() == 2 + len(kits.KITS)   # Home, Laden, je ein Kit
     shell.go_home()
     assert shell.stack.currentWidget() is shell.home
