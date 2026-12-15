@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtGui import QFont, QFontDatabase
 
 from .kits import KITS_DIR
@@ -46,11 +48,16 @@ def set_dark(dark: bool) -> None:
 
 
 DISPLAY, TEXT, MONO = "Bricolage Grotesque", "Geist", "JetBrains Mono"
+# Bricolage im 12pt-Schnitt: für kleine Grössen gezeichnet (Seitenleiste, Suche). Ersetzt dort
+# basier-square aus dem Replicate-Design; Geist/Inter nennt es nur als Notlösung.
+SMALL = "Bricolage Grotesque 12pt"
+ASSETS = Path(__file__).with_name("assets")
 
 
 def register_fonts() -> None:
-    for path in sorted((KITS_DIR / "dmatkit" / "assets" / "fonts").glob("*.ttf")):
-        QFontDatabase.addApplicationFont(str(path))
+    for folder in (KITS_DIR / "dmatkit" / "assets" / "fonts", ASSETS / "fonts"):
+        for path in sorted(folder.glob("*.ttf")):
+            QFontDatabase.addApplicationFont(str(path))
 
 
 def font(family: str, px: int, weight=QFont.Normal, spacing: float = 0.0) -> QFont:

@@ -22,4 +22,4 @@ mathkit = "mathkit.launcher:main"
 packages = ["mathkit"]
 
 [tool.setuptools.package-data]
-mathkit = ["assets/*"]
+mathkit = ["assets/*", "assets/fonts/*"]
