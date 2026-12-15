@@ -130,6 +130,12 @@ class Shell(QMainWindow):
             sc.activated.connect(lambda k=kit: self.stack.currentWidget() is self.home and self.open_kit(k))
         QShortcut(QKeySequence("Ctrl+0"), self, activated=self.go_home)
         QShortcut(QKeySequence("Ctrl+,"), self, activated=self.show_settings)
+        QShortcut(QKeySequence("Ctrl+K"), self, activated=self.focus_search)
+
+    def focus_search(self):
+        page = self.stack.currentWidget()
+        if isinstance(page, KitPage):           # auf der Startseite gibt es nichts zu suchen
+            page.sidebar.focus_search()
 
     def _new_home(self) -> Home:
         home = Home(self.orb_mod)
