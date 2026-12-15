@@ -1,6 +1,6 @@
 # Mathkit aus dem Quelltext installieren (Windows): Kits, venv, alle Libraries.
 #   irm https://raw.githubusercontent.com/EnnioArnold/Mathkit/main/install.ps1 | iex
-# Mit $env:MATHKIT_ANIM = "1" kommt manimgx für Animationen dazu (Python 3.13+).
+# manimgx für die Filme kommt standardmässig mit (Python 3.13+); $env:MATHKIT_ANIM = "0" lässt es weg.
 $ErrorActionPreference = "Stop"
 
 $Dir = if ($env:MATHKIT_DIR) { $env:MATHKIT_DIR } else { Join-Path $HOME "Mathkit" }
