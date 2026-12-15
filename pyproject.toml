@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mathkit"
+version = "0.1.0"
+description = "Ein Fenster für dmatkit, anakit und lialkit (HSLU Semester 1)"
+readme = "README.md"
+requires-python = ">=3.10"
+# Vereinigung der requirements.txt der drei Kits
+dependencies = ["sympy", "numpy", "matplotlib", "plotly", "PySide6", "networkx", "certifi"]
+
+[project.optional-dependencies]
+anim = ["manimgx; python_version >= '3.13'"]
+build = ["pyinstaller>=6", "pytest"]
+
+[project.scripts]
+mathkit = "mathkit.launcher:main"
+
+[tool.setuptools]
+packages = ["mathkit"]
