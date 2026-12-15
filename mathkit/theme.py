@@ -12,6 +12,7 @@ C = {
     "card": "#ffffff",
     "ink": "#202020",
     "body": "#3a3a3a",
+    "charcoal": "#575757",
     "mute": "#646464",
     "hairline": "rgba(32,32,32,0.12)",
     "primary": "#ea2804",

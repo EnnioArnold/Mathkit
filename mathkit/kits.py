@@ -99,9 +99,9 @@ def create_window(kit: Kit):
     return window
 
 
-def load_orb_class():
-    """ThinkingOrb aus dmatkit/app/orb.py, unter eigenem Namen geladen (kollidiert nicht mit `orb`)."""
+def load_orb():
+    """dmatkit/app/orb.py unter eigenem Namen geladen (kollidiert nicht mit `orb`)."""
     spec = importlib.util.spec_from_file_location("mathkit_orb", KITS_DIR / "dmatkit" / "app" / "orb.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.ThinkingOrb
+    return mod

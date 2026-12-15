@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 from . import kits, theme
+from .home import Home
 from .kits import KITS, Kit
 from .theme import C, DISPLAY, MONO, TEXT, font
 
@@ -25,104 +26,16 @@ def label(text: str, f: QFont, color: str, wrap: bool = False) -> QLabel:
     return lb
 
 
-class KitCard(QFrame):
-    """Fachkarte; Klick, Enter oder Leertaste öffnet das Kit."""
-
-    chosen = Signal(object)
-
-    def __init__(self, kit: Kit, index: int):
-        super().__init__()
-        self.kit = kit
-        self.setObjectName("card")
-        self.setFocusPolicy(Qt.StrongFocus)
-        self.setCursor(Qt.PointingHandCursor)
-        self.setAccessibleName(f"{kit.fach} öffnen")
-        self.setMinimumSize(250, 230)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 24, 24, 24)
-        lay.setSpacing(12)
-
-        top = QHBoxLayout()
-        badge = label(kit.modul, font(MONO, 12), C["body"])
-        badge.setObjectName("badge")
-        badge.setStyleSheet("")             # Farbe kommt aus #badge in theme.STYLE
-        top.addWidget(badge)
-        top.addStretch()
-        top.addWidget(label(f"{index}", font(MONO, 12), C["mute"]))
-        lay.addLayout(top)
-        lay.addSpacing(8)
-        lay.addWidget(label(kit.fach, font(DISPLAY, 26, QFont.Bold, -0.5), C["ink"], wrap=True))
-        lay.addWidget(label(kit.text, font(TEXT, 15), C["mute"], wrap=True))
-        lay.addStretch()
-        foot = QHBoxLayout()
-        foot.addWidget(label(kit.wochen, font(TEXT, 13), C["mute"]))
-        foot.addStretch()
-        foot.addWidget(label("Öffnen →", font(TEXT, 14, QFont.DemiBold), C["primary"]))
-        lay.addLayout(foot)
-
-    def mouseReleaseEvent(self, event):
-        if event.button() == Qt.LeftButton and self.rect().contains(event.position().toPoint()):
-            self.chosen.emit(self.kit)
-        super().mouseReleaseEvent(event)
-
-    def keyPressEvent(self, event):
-        if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
-            self.chosen.emit(self.kit)
-        else:
-            super().keyPressEvent(event)
-
-
-class Home(QWidget):
-    """Startseite: Orb, Titel, drei Fachkarten."""
-
-    chosen = Signal(object)
-
-    def __init__(self, orb_cls):
-        super().__init__()
-        self.setObjectName("home")
-        self.setAttribute(Qt.WA_StyledBackground)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(48, 40, 48, 48)
-
-        brand = QHBoxLayout()
-        brand.setSpacing(10)
-        self.orb = orb_cls(20, "breathing")
-        brand.addWidget(self.orb)
-        brand.addWidget(label("mathkit", font(DISPLAY, 18, QFont.Bold, -0.3), C["ink"]))
-        brand.addStretch()
-        brand.addWidget(label("HSLU · Semester 1", font(MONO, 12), C["mute"]))
-        outer.addLayout(brand)
-        outer.addStretch(2)
-
-        outer.addWidget(label("Welches Fach?", font(DISPLAY, 56, QFont.Bold, -1.5), C["ink"]))
-        outer.addSpacing(8)
-        outer.addWidget(label("Jeder Schritt so, wie er auf dem Prüfungsblatt stünde. "
-                              "Wähle ein Kit, mit der Maus oder mit 1, 2 und 3.",
-                              font(TEXT, 17), C["body"], wrap=True))
-        outer.addSpacing(32)
-
-        row = QHBoxLayout()
-        row.setSpacing(16)
-        self.cards = []
-        for i, kit in enumerate(KITS, 1):
-            card = KitCard(kit, i)
-            card.chosen.connect(self.chosen)
-            row.addWidget(card)
-            self.cards.append(card)
-        outer.addLayout(row)
-        outer.addStretch(3)
-
-
 class Loading(QWidget):
     """Ladeanzeige mit dem Orb aus dmatkit."""
 
-    def __init__(self, orb_cls):
+    def __init__(self, orb_mod):
         super().__init__()
         self.setObjectName("home")
         self.setAttribute(Qt.WA_StyledBackground)
         lay = QVBoxLayout(self)
         lay.addStretch()
-        self.orb = orb_cls(64, "composing")
+        self.orb = orb_mod.ThinkingOrb(64, "composing")
         lay.addWidget(self.orb, 0, Qt.AlignHCenter)
         lay.addSpacing(16)
         self.text = label("", font(TEXT, 15), C["mute"])
@@ -171,15 +84,15 @@ class Shell(QMainWindow):
         self.setWindowTitle("Mathkit")
         self.resize(1280, 860)
         self.setMinimumSize(900, 600)
-        orb_cls = kits.load_orb_class()
+        orb_mod = kits.load_orb()
         self.pages: dict[str, KitPage] = {}
 
         self.stack = QStackedWidget()
         self.stack.setObjectName("shell")
         self.stack.setStyleSheet(theme.STYLE)
-        self.home = Home(orb_cls)
+        self.home = Home(orb_mod)
         self.home.chosen.connect(self.open_kit)
-        self.loading = Loading(orb_cls)
+        self.loading = Loading(orb_mod)
         self.stack.addWidget(self.home)
         self.stack.addWidget(self.loading)
         self.setCentralWidget(self.stack)
@@ -244,6 +157,7 @@ def main():
         shell.close()
         return
     shell.show()
+    shell.stack.setFocus()                  # keine Karte startet hervorgehoben
     sys.exit(app.exec())
 
 
