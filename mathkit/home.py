@@ -1,12 +1,11 @@
-"""Startseite: oranges Hero-Band mit grossem Partikel-Orb, darunter drei Fachkarten mit Motiv."""
+"""Startseite: oranges Hero-Band, darunter drei Fachkarten mit Motiv."""
 
 from __future__ import annotations
 
 import math
-import time
 
 from PySide6.QtCore import (QEasingCurve, QParallelAnimationGroup, QPointF, QPropertyAnimation,
-                            QRectF, QSequentialAnimationGroup, Qt, QTimer, Signal)
+                            QRectF, QSequentialAnimationGroup, Qt, Signal)
 from PySide6.QtGui import (QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen,
                            QRadialGradient)
 from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect,
@@ -27,69 +26,21 @@ def label(text: str, f: QFont, color: str, wrap: bool = False) -> QLabel:
 # ── Hero ─────────────────────────────────────────────────────────────────
 
 
-class HeroOrb(QWidget):
-    """Der Orb aus dmatkit, im 64er-Preset gerechnet und gross gezeichnet (helle Punkte auf Orange)."""
-
-    def __init__(self, orb_mod, size: int = 300, zustand: str = "working"):
-        super().__init__()
-        self.orb, self.zustand = orb_mod, zustand
-        self.setFixedSize(size, size)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self._t0 = time.monotonic()
-        self.timer = QTimer(self, interval=33, timeout=self.update)   # ~30 fps, nur sichtbar
-
-    def showEvent(self, e):
-        super().showEvent(e)
-        self.timer.start()
-
-    def hideEvent(self, e):
-        super().hideEvent(e)
-        self.timer.stop()
-
-    def paintEvent(self, e):
-        frame, speed, opts = self.orb.resolve(self.zustand, 64)
-        t = (time.monotonic() - self._t0) * speed
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        k = self.width() / 64
-        # weicher Schein hinter der Kugel
-        glow = QRadialGradient(QPointF(self.width() / 2, self.height() / 2), self.width() / 2)
-        glow.setColorAt(0.0, QColor(255, 236, 220, 110))
-        glow.setColorAt(0.55, QColor(255, 200, 170, 40))
-        glow.setColorAt(1.0, QColor(255, 200, 170, 0))
-        p.setPen(Qt.NoPen)
-        p.setBrush(glow)
-        p.drawEllipse(self.rect())
-        p.scale(k, k)
-        for d in frame(64, t, opts):
-            w = min(1.0, max(0.0, d["w"]))
-            p.setBrush(QColor(255, 255, 255, round(d["a"] * (0.35 + 0.65 * (1 - w)) * 255)))
-            r = max(d["r"], 0.35)
-            p.drawEllipse(QRectF(d["x"] - r, d["y"] - r, 2 * r, 2 * r))
-        p.end()
-
-
 class Hero(QWidget):
-    """Oranges Band wie auf den Startseiten der Kits: Titel links, Orb rechts."""
+    """Oranges Band wie auf den Startseiten der Kits, nur mit dem Titel."""
 
-    def __init__(self, orb_mod):
+    def __init__(self):
         super().__init__()
-        self.setMinimumHeight(330)
+        self.setMinimumHeight(260)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         row = QHBoxLayout(self)
         row.setContentsMargins(48, 40, 32, 40)
         col = QVBoxLayout()
         col.setSpacing(14)
         col.addStretch()
-        col.addWidget(label("HSLU · SEMESTER 1 · DREI KITS", font(MONO, 12, QFont.Normal, 1.2),
-                            "rgba(255,255,255,0.82)"))
         col.addWidget(label("Mathe,\nSchritt für Schritt.", font(DISPLAY, 60, QFont.Bold, -1.8), "#ffffff"))
-        col.addWidget(label("Jede Rechnung mit exaktem Rechenweg, Zeichnung und Regelnamen —\n"
-                            "so, wie sie auf dem Prüfungsblatt stünde.",
-                            font(TEXT, 16), "rgba(255,255,255,0.86)"))
         col.addStretch()
         row.addLayout(col, 1)
-        row.addWidget(HeroOrb(orb_mod), 0, Qt.AlignVCenter)
 
     def paintEvent(self, e):
         p = QPainter(self)
@@ -335,11 +286,10 @@ class Home(QWidget):
         brand.addWidget(self.orb)
         brand.addWidget(label("mathkit", font(DISPLAY, 19, QFont.Bold, -0.4), C["ink"]))
         brand.addStretch()
-        brand.addWidget(label("Fach wählen  ·  1  2  3", font(MONO, 12), C["mute"]))
         outer.addLayout(brand)
         outer.addSpacing(22)
 
-        self.hero = Hero(orb_mod)
+        self.hero = Hero()
         outer.addWidget(self.hero)
         outer.addSpacing(28)
 
@@ -359,7 +309,8 @@ class Home(QWidget):
             card.chosen.connect(self.chosen)
             row.addWidget(card)
             self.cards.append(card)
-        outer.addLayout(row, 1)
+        outer.addLayout(row)
+        outer.addStretch(1)
         self._entered = False
 
     def showEvent(self, e):
