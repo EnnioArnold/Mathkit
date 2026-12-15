@@ -17,14 +17,14 @@ import sys
 import unicodedata
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
                                QVBoxLayout, QWidget)
 
-from .theme import MONO, TEXT, font
+from .theme import MONO, SMALL, font
 
 WIDTH = 264
-NUM_W = 44                      # Spalte für die Wochen
+NUM_W = 52                      # Spalte für die Wochen
 _WEEK = re.compile(r"^SW\s")
 
 
@@ -75,7 +75,6 @@ class _Row(QPushButton):
         super().__init__()
         self.setObjectName(kind)                    # entry | group | hit
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumHeight(46 if sub else 34)
         self.setAccessibleName(f"{text} ({sub})" if sub else text)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(8, 0, 10, 0)
@@ -85,26 +84,34 @@ class _Row(QPushButton):
         self.tag.setFont(font(MONO, 11))
         col = QVBoxLayout()
         col.setSpacing(1)
-        col.setContentsMargins(0, 6 if sub else 0, 0, 6 if sub else 0)
+        col.setContentsMargins(0, 7, 0, 7)            # Luft, falls ein Titel umbricht
         self.text_ = QLabel(text)
         self.text_.setWordWrap(True)
-        self.text_.setFont(font(TEXT, 14, QFont.DemiBold if kind == "group" else QFont.Normal))
+        # Replicate: Betonung über die Schrift, nicht über das Gewicht. Themen tragen die
+        # Display-Stimme (Bricolage SemiBold), Seiten den 12pt-Schnitt.
+        self.text_.setFont(font(SMALL, 14, QFont.DemiBold) if kind == "group" else font(SMALL, 14))
         col.addWidget(self.text_)
         self.sub = None
         if sub:
             self.sub = QLabel(sub)
-            self.sub.setFont(font(TEXT, 12))
+            self.sub.setFont(font(SMALL, 12))
             col.addWidget(self.sub)
         self.chev = QLabel("")
         self.chev.setFixedWidth(14)
         self.chev.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.chev.setFont(font(TEXT, 14))
+        self.chev.setFont(font(MONO, 13))
         for w in (self.tag, self.text_, self.chev, self.sub):
             if w is not None:
                 w.setAttribute(Qt.WA_TransparentForMouseEvents)
         lay.addWidget(self.tag)
         lay.addLayout(col, 1)
         lay.addWidget(self.chev)
+        # QPushButton wächst nicht mit umbrechendem Text: Zeilen selbst zählen.
+        room = WIDTH - 24 - 2 - 8 - 10 - NUM_W - 14 - 4
+        fm = QFontMetrics(self.text_.font())
+        lines = 1 + (fm.horizontalAdvance(text) > room)
+        extra = QFontMetrics(self.sub.font()).lineSpacing() + 1 if self.sub else 0
+        self.setMinimumHeight(max(34, lines * fm.lineSpacing() + extra + 14))
 
 
 class Sidebar(QFrame):
@@ -128,7 +135,7 @@ class Sidebar(QFrame):
         self.search.setObjectName("navsearch")
         hint = "⌘K" if sys.platform == "darwin" else "Ctrl+K"
         self.search.setPlaceholderText(f"Thema suchen   {hint}")
-        self.search.setFont(font(TEXT, 13))
+        self.search.setFont(font(SMALL, 14))
         self.search.setFixedHeight(34)
         self.search.setClearButtonEnabled(True)
         self.search.setAccessibleName("Themen durchsuchen")
@@ -137,7 +144,25 @@ class Sidebar(QFrame):
         self.search.installEventFilter(self)
         self._icon_action = self.search.addAction(QIcon(), QLineEdit.LeadingPosition)
         outer.addWidget(self.search)
-        outer.addSpacing(12)
+        outer.addSpacing(14)
+
+        # Kopfzeile wie in einer Tabelle: links die Woche, daneben das Thema.
+        self.colhead = QWidget()
+        ch = QHBoxLayout(self.colhead)
+        ch.setContentsMargins(9, 0, 10, 6)
+        ch.setSpacing(0)
+        self.col_week = QLabel("Woche")
+        self.col_week.setFixedWidth(NUM_W)
+        self.col_topic = QLabel("Thema")
+        for lb in (self.col_week, self.col_topic):
+            lb.setFont(font(SMALL, 13))
+        ch.addWidget(self.col_week)
+        ch.addWidget(self.col_topic, 1)
+        outer.addWidget(self.colhead)
+        self.colrule = QFrame()
+        self.colrule.setFixedHeight(1)
+        outer.addWidget(self.colrule)
+        outer.addSpacing(8)
 
         scroll = QScrollArea()
         scroll.setObjectName("navscroll")
@@ -200,7 +225,7 @@ class Sidebar(QFrame):
             outer.addSpacing(8)
             hb = QPushButton("Hilfe && Tastenkürzel")
             hb.setObjectName("navfoot")
-            hb.setFont(font(TEXT, 13))
+            hb.setFont(font(SMALL, 13))
             hb.setCursor(Qt.PointingHandCursor)
             hb.setFixedHeight(32)
             hb.clicked.connect(help_slot)
@@ -240,7 +265,6 @@ class Sidebar(QFrame):
             e.style().unpolish(e)
             e.style().polish(e)
             # Farben direkt an den Labels: Qt-Stylesheets erreichen Kinder eines Zustands nicht sicher.
-            e.text_.setFont(font(TEXT, 14, QFont.DemiBold if on else QFont.Normal))
             e.text_.setStyleSheet(f"color: {T['text'] if on else T['sec']}; background: transparent;")
             e.tag.setStyleSheet(f"color: {T['blue'] if on else T['ter']}; background: transparent;")
         for g in self.groups:
@@ -273,7 +297,7 @@ class Sidebar(QFrame):
         T = self.mod.T
         found = [(n, t, w) for n, t, w in self.index if matches(query, n, t, w)]
         for name, topic, weeks in found:
-            sub = " · ".join(x for x in (topic if topic != name else "", weeks) if x)
+            sub = topic if topic and topic != name else ""      # die Woche steht schon vorne
             h = _Row(name, week_tag(weeks), sub, kind="hit")
             h.clicked.connect(lambda _=False, n=name: self._open(n))
             h.text_.setStyleSheet(f"color: {T['text']}; background: transparent;")
@@ -286,7 +310,7 @@ class Sidebar(QFrame):
             ideen = " oder ".join(f"»{t}«" for t in themen[:2])
             empty = QLabel(f"Nichts zu »{query}«. Versuch es mit einem Thema wie {ideen}.")
             empty.setWordWrap(True)
-            empty.setFont(font(TEXT, 13))
+            empty.setFont(font(SMALL, 13))
             empty.setContentsMargins(8, 6, 8, 6)
             empty.setStyleSheet(f"color: {T['ter']}; background: transparent;")
             self.hits_lay.addWidget(empty)
@@ -337,6 +361,9 @@ QScrollBar:vertical {{ width: 6px; background: transparent; }}
 QScrollBar::handle:vertical {{ background: {T['line']}; border-radius: 3px; min-height: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
 """)
+        for lb in (self.col_week, self.col_topic):
+            lb.setStyleSheet(f"color: {T['ter']}; background: transparent;")
+        self.colrule.setStyleSheet(f"background: {T['line']};")
         for g in self.groups:
             g["head"].chev.setStyleSheet(f"color: {T['ter']}; background: transparent;")
         self.mark(self.current)
