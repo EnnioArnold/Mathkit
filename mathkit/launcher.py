@@ -236,6 +236,13 @@ def main():
     app.setApplicationName("Mathkit")
     theme.register_fonts()
     shell = Shell()
+    if "--selftest" in sys.argv:            # für CI und das fertige Bundle: jedes Kit einmal laden
+        for kit in KITS:
+            shell._build(kit)
+        if sys.stdout:                      # im Windows-Bundle ohne Konsole ist stdout None
+            print("selftest ok:", ", ".join(shell.pages))
+        shell.close()
+        return
     shell.show()
     sys.exit(app.exec())
 
