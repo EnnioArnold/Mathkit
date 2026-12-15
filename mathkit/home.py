@@ -187,10 +187,6 @@ class KitCard(QFrame):
         body.setContentsMargins(10, 0, 10, 0)
         body.setSpacing(8)
         top = QHBoxLayout()
-        badge = QLabel(kit.modul)
-        badge.setObjectName("badge")
-        badge.setFont(font(MONO, 12))
-        top.addWidget(badge)
         top.addStretch()
         key = QLabel(str(index))
         key.setObjectName("keycap")
@@ -258,7 +254,6 @@ STYLE = f"""
 #home {{ background: {C['canvas']}; }}
 #card {{ background: {C['card']}; border: 1px solid {C['hairline']}; border-radius: 18px; }}
 #card[hot="true"] {{ border: 1px solid {C['ink']}; background: #fffdfa; }}
-#badge {{ background: {C['bone']}; color: {C['body']}; border-radius: 6px; padding: 4px 9px; }}
 #keycap {{ color: {C['mute']}; border: 1px solid {C['hairline']}; border-bottom-width: 2px;
            border-radius: 6px; background: {C['canvas']}; }}
 #go {{ color: {C['ink']}; background: {C['bone']}; border-radius: 20px; }}

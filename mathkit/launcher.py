@@ -70,7 +70,6 @@ class KitPage(QWidget):
         row.addWidget(btn)
         row.addSpacing(12)
         row.addWidget(label(kit.fach, font(DISPLAY, 16, QFont.Bold, -0.3), C["ink"]))
-        row.addWidget(label(kit.modul, font(MONO, 12), C["mute"]))
         row.addStretch()
         lay.addWidget(bar)
 
