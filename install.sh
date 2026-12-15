@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mathkit aus dem Quelltext installieren (macOS/Linux): Kits, venv, alle Libraries.
 #   curl -fsSL https://raw.githubusercontent.com/EnnioArnold/Mathkit/main/install.sh | bash
-# Mit MATHKIT_ANIM=1 kommt manimgx für Animationen dazu (Python 3.13+).
+# manimgx für die Filme kommt standardmässig mit (Python 3.13+); MATHKIT_ANIM=0 lässt es weg.
 set -euo pipefail
 
 DIR="${MATHKIT_DIR:-$HOME/Mathkit}"
