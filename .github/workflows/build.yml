@@ -1,0 +1,73 @@
+name: build
+
+# Jeder Push testet und baut; ein Tag v* hängt .dmg und .zip an ein GitHub-Release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Abhängigkeiten
+        run: pip install -e ".[build]"
+
+      - name: Tests
+        run: python -m pytest -q tests
+
+      - name: Bundle bauen
+        run: pyinstaller packaging/mathkit.spec --noconfirm
+
+      - name: Selbsttest macOS
+        if: runner.os == 'macOS'
+        run: dist/Mathkit.app/Contents/MacOS/Mathkit --selftest
+
+      - name: Selbsttest Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/Mathkit/Mathkit.exe -ArgumentList '--selftest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: DMG packen
+        if: runner.os == 'macOS'
+        run: hdiutil create -volname Mathkit -srcfolder dist/Mathkit.app -ov -format UDZO Mathkit-macOS.dmg
+
+      - name: ZIP packen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/Mathkit -DestinationPath Mathkit-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mathkit-${{ runner.os }}
+          path: Mathkit-*.*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Mathkit $GITHUB_REF_NAME" --notes "Download: macOS .dmg oder Windows .zip" || true
+          gh release upload "$GITHUB_REF_NAME" Mathkit-*.* --clobber
