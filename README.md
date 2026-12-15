@@ -4,6 +4,11 @@ Ein Fenster für die drei Mathe-Kits aus dem ersten HSLU-Semester. Zuerst
 wählst du das Fach, dann läuft das Kit eingebettet im selben Fenster.
 Über »← Fächer« (oder Ctrl+0) kommst du zurück.
 
+Links führt eine einheitliche Seitenleiste durch die Themen des Fachs; die Gruppen
+klappen auf, offen ist die mit der aktuellen Seite. Hell/Dunkel und die Einstellungen
+(Zahlenformat, Animation, Effekte, Wolfram-AppID; Ctrl+,) liegen auf der Startseite und
+gelten für alle drei Fächer.
+
 | Fach | Kit |
 |---|---|
 | Analysis | [Analysiskit](https://github.com/EnnioArnold/Analysiskit) (`anakit`) |
@@ -72,7 +77,10 @@ git commit -am "chore: update kits"
 ```
 mathkit/launcher.py   Fächerwahl, Ladeanzeige (Orb aus dmatkit), Kit-Seite mit Kopfleiste
 mathkit/kits.py       Kit-Liste; lädt die Kit-Fenster in einen Prozess
-mathkit/theme.py      Design-Tokens (siehe docs/DESIGN.md)
+mathkit/home.py       Startseite mit Hell/Dunkel und Einstellungen
+mathkit/sidebar.py    einheitliche Seitenleiste aus dem NAV des Kits
+mathkit/settings.py   gemeinsame Einstellungen, schreibt in alle drei Kits
+mathkit/theme.py      Design-Tokens hell/dunkel (siehe docs/DESIGN.md)
 kits/                 anakit, dmatkit, lialkit als Submodule
 packaging/            PyInstaller-Spec für .app und .exe
 .github/workflows/    Tests, Bundles für macOS und Windows, Release bei Tag v*
