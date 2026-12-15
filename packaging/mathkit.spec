@@ -9,6 +9,8 @@ import sys
 from importlib.util import find_spec
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_all
+
 ROOT = Path(SPECPATH).parent
 KITS = ROOT / "kits"
 LOCAL = {"dmatkit", "anakit", "lialkit", "dmatkit_qt", "anakit_qt", "lialkit_qt"}
@@ -51,9 +53,19 @@ datas = [
     and src.suffix not in {".ipynb", ".pyc"}
 ]
 
+# manimgx rendert die Filme in einem Unterprozess (Mathkit -m manimgx, siehe __main__.py)
+# und braucht seine Shader, Schriften und die Engine-Bibliothek: ganz mitnehmen.
+binaries = []
+if find_spec("manimgx") is not None:
+    m_datas, m_bins, m_hidden = collect_all("manimgx")
+    datas += m_datas
+    binaries += m_bins
+    hidden += m_hidden
+
 a = Analysis(
     [str(ROOT / "mathkit" / "__main__.py")],
     pathex=[str(ROOT)],
+    binaries=binaries,
     datas=datas,
     hiddenimports=hidden,
     excludes=sorted(LOCAL | {"orb", "partikel", "seiten", "start", "rechner", "tkinter"}),
