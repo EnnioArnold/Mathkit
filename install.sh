@@ -19,7 +19,8 @@ fi
 
 "$PY" -m venv "$DIR/.venv"
 "$DIR/.venv/bin/python" -m pip install --upgrade pip -q
-EXTRA=""; [ "${MATHKIT_ANIM:-0}" = 1 ] && EXTRA="[anim]"
+# [anim] bringt manimgx für die Filme mit; MATHKIT_ANIM=0 lässt es weg.
+EXTRA="[anim]"; [ "${MATHKIT_ANIM:-1}" = 0 ] && EXTRA=""
 "$DIR/.venv/bin/python" -m pip install -q -e "$DIR$EXTRA"
 
 echo

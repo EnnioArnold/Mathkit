@@ -27,8 +27,7 @@ fertige Programm. Python, alle drei Kits und alle Libraries sind schon drin.
   Ohne Installation geht es auch: `Mathkit-Windows.zip` entpacken und
   `Mathkit\Mathkit.exe` starten.
 
-Animationen (manimgx) sind im Download nicht enthalten. Dafür gibt es die
-Installation aus dem Quelltext.
+Die Animationen (manimgx) sind im Download enthalten.
 
 ## Aus dem Quelltext installieren
 
@@ -47,8 +46,8 @@ irm https://raw.githubusercontent.com/EnnioArnold/Mathkit/main/install.ps1 | iex
 ~\Mathkit\.venv\Scripts\mathkit.exe
 ```
 
-Mit `MATHKIT_ANIM=1` (PowerShell: `$env:MATHKIT_ANIM = "1"`) kommt manimgx für
-die Animationen dazu (Python 3.13+).
+manimgx für die Animationen wird mitinstalliert (Python 3.13+). Mit
+`MATHKIT_ANIM=0` (PowerShell: `$env:MATHKIT_ANIM = "0"`) bleibt es weg.
 
 Von Hand geht es so:
 

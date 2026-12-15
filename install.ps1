@@ -19,7 +19,8 @@ if (Test-Path (Join-Path $Dir ".git")) {
 py -3 -m venv (Join-Path $Dir ".venv")
 $Py = Join-Path $Dir ".venv\Scripts\python.exe"
 & $Py -m pip install --upgrade pip -q
-$Target = if ($env:MATHKIT_ANIM -eq "1") { "$Dir[anim]" } else { $Dir }
+# [anim] bringt manimgx für die Filme mit; MATHKIT_ANIM=0 lässt es weg.
+$Target = if ($env:MATHKIT_ANIM -eq "0") { $Dir } else { "$Dir[anim]" }
 & $Py -m pip install -q -e $Target
 
 Write-Host ""

@@ -30,7 +30,7 @@ jobs:
           python-version: "3.13"
 
       - name: Abhängigkeiten
-        run: pip install -e ".[build]"
+        run: pip install -e ".[build,anim]"
 
       - name: Tests
         run: python -m pytest -q tests
