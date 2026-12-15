@@ -29,10 +29,16 @@ Mathkit nimmt die freien Schriften, die dmatkit schon mitbringt (OFL):
 |---|---|---|
 | Display | rb-freigeist-neue 700, eng gesetzt | Bricolage Grotesque Bold |
 | Text, Buttons | basier-square | Geist |
+| Seitenleiste, Suche | basier-square | Bricolage Grotesque 12pt (Regular, SemiBold für Themen) |
 | Code, Modulcodes | jetbrains-mono | JetBrains Mono |
 
 Grössen: Display 56 px (−1.5 px Laufweite), Kartentitel 24 px/600,
 Text 15 px, Caption 12 px.
+
+Der 12pt-Schnitt von Bricolage ist für kleine Grössen gezeichnet und liegt unter
+`mathkit/assets/fonts/` (OFL). Wie bei Replicate wird nicht über ein dickeres Gewicht
+betont, sondern über Schrift, Fläche und Farbe: die aktive Seite ist eine weisse Karte,
+ihre Woche orange.
 
 ## Formen
 
