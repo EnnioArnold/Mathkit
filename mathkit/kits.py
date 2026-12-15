@@ -28,7 +28,6 @@ SHARED = ("orb", "partikel", "seiten", "start", "rechner")
 class Kit:
     key: str          # Paketname, zugleich Ordner unter kits/
     fach: str
-    modul: str
     wochen: str
     text: str
 
@@ -38,11 +37,11 @@ class Kit:
 
 
 KITS = (
-    Kit("anakit", "Analysis", "ANA-G", "SW 1–13",
+    Kit("anakit", "Analysis", "SW 1–13",
         "Grenzwerte, Ableiten, Kurvendiskussion, Integrale und Numerik."),
-    Kit("dmatkit", "Diskrete Mathematik", "DMAT-ALGO", "SW 1–12",
+    Kit("dmatkit", "Diskrete Mathematik", "SW 1–12",
         "Logik, Beweise, Induktion, Zähltechniken, Relationen und Graphen."),
-    Kit("lialkit", "Lineare Algebra", "LIAL", "SW 1–12",
+    Kit("lialkit", "Lineare Algebra", "SW 1–12",
         "Gauss, Determinanten, Abbildungen, Regression, Eigenwerte und SVD."),
 )
 

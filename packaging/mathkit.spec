@@ -53,6 +53,9 @@ datas = [
     and src.suffix not in {".ipynb", ".pyc"}
 ]
 
+datas.append((str(ROOT / "mathkit" / "assets" / "icon.png"), "mathkit/assets"))
+ICON = ROOT / "mathkit" / "assets" / ("icon.icns" if sys.platform == "darwin" else "icon.ico")
+
 # manimgx rendert die Filme in einem Unterprozess (Mathkit -m manimgx, siehe __main__.py)
 # und braucht seine Shader, Schriften und die Engine-Bibliothek: ganz mitnehmen.
 binaries = []
@@ -77,6 +80,7 @@ exe = EXE(
     exclude_binaries=True,
     name="Mathkit",
     console=False,
+    icon=str(ICON),
     argv_emulation=False,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="Mathkit")
@@ -85,6 +89,7 @@ if sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name="Mathkit.app",
+        icon=str(ICON),
         bundle_identifier="ch.hslu.mathkit",
         info_plist={"NSHighResolutionCapable": True, "CFBundleShortVersionString": "0.1.0"},
     )

@@ -18,6 +18,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..
 OutputBaseFilename=Mathkit-Setup
+SetupIconFile=..\mathkit\assets\icon.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

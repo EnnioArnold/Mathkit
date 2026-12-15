@@ -41,7 +41,6 @@ STYLE = f"""
 #topbar {{ background: {C['bone']}; border-bottom: 1px solid {C['hairline']}; }}
 #card {{ background: {C['card']}; border: 1px solid {C['hairline']}; border-radius: 10px; }}
 #card:hover, #card:focus {{ border: 1px solid {C['ink']}; }}
-#badge {{ background: {C['bone']}; color: {C['body']}; border-radius: 4px; padding: 3px 8px; }}
 #back {{ background: {C['canvas']}; color: {C['ink']}; border: 1px solid {C['hairline']};
          border-radius: 16px; padding: 6px 14px; }}
 #back:hover {{ border-color: {C['ink']}; }}

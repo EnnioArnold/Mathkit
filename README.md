@@ -4,11 +4,11 @@ Ein Fenster für die drei Mathe-Kits aus dem ersten HSLU-Semester. Zuerst
 wählst du das Fach, dann läuft das Kit eingebettet im selben Fenster.
 Über »← Fächer« (oder Ctrl+0) kommst du zurück.
 
-| Fach | Kit | Modul |
-|---|---|---|
-| Analysis | [Analysiskit](https://github.com/EnnioArnold/Analysiskit) (`anakit`) | ANA-G |
-| Diskrete Mathematik | [Dmatkit](https://github.com/EnnioArnold/Dmatkit) (`dmatkit`) | DMAT-ALGO |
-| Lineare Algebra | [Lialkit](https://github.com/EnnioArnold/Lialkit) (`lialkit`) | LIAL |
+| Fach | Kit |
+|---|---|
+| Analysis | [Analysiskit](https://github.com/EnnioArnold/Analysiskit) (`anakit`) |
+| Diskrete Mathematik | [Dmatkit](https://github.com/EnnioArnold/Dmatkit) (`dmatkit`) |
+| Lineare Algebra | [Lialkit](https://github.com/EnnioArnold/Lialkit) (`lialkit`) |
 
 ![Fächerwahl](docs/startseite.png)
 
