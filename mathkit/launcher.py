@@ -10,7 +10,7 @@ import sys
 from PySide6.QtCore import Qt, QTimer
 from pathlib import Path
 
-from PySide6.QtGui import QFont, QIcon, QKeySequence, QShortcut
+from PySide6.QtGui import QFont, QGuiApplication, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -110,7 +110,10 @@ class Shell(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Mathkit")
-        self.resize(1280, 860)
+        # Seitenleiste 264 + breitestes Kit (~1180): so passt jedes Fach ohne Querscrollen.
+        screen = QGuiApplication.primaryScreen()
+        free = screen.availableGeometry() if screen else None
+        self.resize(min(1460, free.width()) if free else 1460, min(900, free.height()) if free else 900)
         self.setMinimumSize(900, 600)
         self.orb_mod = orb_mod = kits.load_orb()
         self.pages: dict[str, KitPage] = {}
