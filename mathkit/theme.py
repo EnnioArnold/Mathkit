@@ -79,8 +79,8 @@ def style() -> str:
 #back:hover, #ghost:hover {{ border-color: {C['ink']}; }}
 #back:focus, #ghost:focus {{ border-color: {C['primary']}; }}
 #segment {{ background: {C['bone']}; border: 1px solid {C['hairline']}; border-radius: 16px; }}
-#segment QPushButton {{ background: transparent; color: {C['mute']}; border: none;
-                        border-radius: 13px; padding: 4px 14px; }}
+#segment QPushButton {{ background: transparent; color: {C['mute']}; border: 2px solid transparent;
+                        border-radius: 13px; padding: 2px 12px; }}
 #segment QPushButton:hover {{ color: {C['ink']}; }}
 #segment QPushButton:checked {{ background: {C['primary']}; color: {C['on_primary']}; }}
 #segment QPushButton:focus {{ border: 2px solid {C['ink']}; }}

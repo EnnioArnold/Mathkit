@@ -168,13 +168,13 @@ class KitCard(QFrame):
 
     chosen = Signal(object)
 
-    def __init__(self, kit: Kit, index: int):
+    def __init__(self, kit: Kit):
         super().__init__()
         self.kit = kit
         self.setObjectName("card")
         self.setFocusPolicy(Qt.StrongFocus)
         self.setCursor(Qt.PointingHandCursor)
-        self.setAccessibleName(f"{kit.fach} öffnen, Taste {index}")
+        self.setAccessibleName(f"{kit.fach} öffnen")
         self.setMinimumWidth(260)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(14, 14, 14, 20)
@@ -187,17 +187,6 @@ class KitCard(QFrame):
         body = QVBoxLayout()
         body.setContentsMargins(10, 0, 10, 0)
         body.setSpacing(8)
-        top = QHBoxLayout()
-        top.addStretch()
-        key = QLabel(str(index))
-        key.setObjectName("keycap")
-        key.setFont(font(MONO, 12))
-        key.setAlignment(Qt.AlignCenter)
-        key.setFixedSize(24, 24)
-        key.setToolTip(f"Taste {index}")
-        top.addWidget(key)
-        body.addLayout(top)
-        body.addSpacing(4)
         body.addWidget(label(kit.fach, font(DISPLAY, 26, QFont.Bold, -0.6), C["ink"], wrap=True))
         body.addWidget(label(kit.text, font(TEXT, 15), C["mute"], wrap=True))
         body.addSpacing(10)
@@ -256,8 +245,6 @@ def style() -> str:
 #home {{ background: {C['canvas']}; }}
 #card {{ background: {C['card']}; border: 1px solid {C['hairline']}; border-radius: 18px; }}
 #card[hot="true"] {{ border: 1px solid {C['ink']}; background: {C['card_hot']}; }}
-#keycap {{ color: {C['mute']}; border: 1px solid {C['hairline']}; border-bottom-width: 2px;
-           border-radius: 6px; background: {C['canvas']}; }}
 #go {{ color: {C['ink']}; background: {C['bone']}; border-radius: 20px; }}
 #card[hot="true"] #go {{ color: {C['on_primary']}; background: {C['primary']}; }}
 """ + theme.style()
@@ -317,8 +304,8 @@ class Home(QWidget):
         row = QHBoxLayout()
         row.setSpacing(18)
         self.cards = []
-        for i, kit in enumerate(KITS, 1):
-            card = KitCard(kit, i)
+        for kit in KITS:
+            card = KitCard(kit)
             card.chosen.connect(self.chosen)
             row.addWidget(card)
             self.cards.append(card)
